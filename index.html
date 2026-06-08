@@ -3,256 +3,430 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Ray B · Matchmaking</title>
+<title>RAY B // MATCHMAKING OS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;image-rendering:pixelated}
 :root{
-  --accent:#c9184a;--accent-light:#fff0f3;--accent-mid:#ff4d6d;
-  --bg:#f7f7f5;--surface:#ffffff;--border:#e8e8e4;
-  --text:#1a1a1a;--muted:#999;--muted2:#bbb;
-  --green:#3B6D11;--green-bg:#EAF3DE;
-  --blue:#185FA5;--blue-bg:#E6F1FB;
-  --amber:#BA7517;--amber-bg:#FAEEDA;
-  --red:#A32D2D;--red-bg:#FCEBEB;
-  --purple:#534AB7;--purple-bg:#EEEDFE;
-  --r:14px;--rs:8px;
+  --bg:#0a0c10;--surface:#0f1219;--surface2:#151a24;
+  --border:#1e3a1e;--border2:#2a5a2a;
+  --accent:#00ff41;--accent2:#ff00ff;--accent3:#ffff00;--accent4:#00ffff;
+  --text:#c8ffc8;--muted:#3a7a3a;--muted2:#1a3a1a;
+  --green:#00ff41;--green-bg:#00ff4112;
+  --blue:#00ffff;--blue-bg:#00ffff12;
+  --amber:#ffff00;--amber-bg:#ffff0012;
+  --red:#ff0055;--red-bg:#ff005512;
+  --purple:#ff00ff;--purple-bg:#ff00ff12;
+  --font-px:'Press Start 2P',monospace;
+  --font-vt:'VT323',monospace;
 }
-body{font-family:'DM Sans',sans-serif;font-size:14px;background:var(--bg);color:var(--text);min-height:100vh;max-width:430px;margin:0 auto}
-
-/* HEADER */
-header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 18px 12px;position:sticky;top:0;z-index:20}
-.hrow{display:flex;align-items:center;justify-content:space-between}
-.htitle{font-family:'DM Serif Display',serif;font-size:24px;color:var(--accent);line-height:1}
-.hsub{font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:1px}
-.hbadge{background:var(--accent-light);color:var(--accent);font-size:10px;font-weight:500;padding:3px 9px;border-radius:20px;border:1px solid #ffc2ce}
-
-/* NAV */
-nav{background:var(--surface);border-bottom:1px solid var(--border);display:flex;padding:6px 12px;gap:4px;position:sticky;top:57px;z-index:19}
-.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;font-size:10px;font-weight:400;color:var(--muted);background:none;border:none;border-radius:10px;cursor:pointer;transition:all .15s;letter-spacing:.02em}
-.nb svg{width:20px;height:20px;transition:stroke .15s}
-.nb.on{background:var(--accent-light);color:var(--accent);font-weight:500}
-.nb.on svg{stroke:var(--accent)}
-
-/* MAIN */
-main{padding:14px;padding-bottom:30px}
+.px-corners{position:relative}
+.px-corners::before,.px-corners::after{content:'';position:absolute;width:8px;height:8px;background:var(--accent)}
+.px-corners::before{top:0;left:0;clip-path:polygon(0 0,100% 0,100% 2px,2px 2px,2px 100%,0 100%)}
+.px-corners::after{bottom:0;right:0;clip-path:polygon(100% 100%,0 100%,0 calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 0,100% 0)}
+body{font-family:var(--font-vt);font-size:18px;background:var(--bg);color:var(--text);min-height:100vh;max-width:430px;margin:0 auto;overflow-x:hidden;background-image:linear-gradient(rgba(0,255,65,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,65,.03) 1px,transparent 1px);background-size:8px 8px}
+body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.12) 3px,rgba(0,0,0,.12) 4px);pointer-events:none;z-index:999}
+header{background:var(--surface);border-bottom:3px solid var(--accent);padding:12px 14px 10px;position:sticky;top:0;z-index:20}
+.hrow{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.htitle{font-family:var(--font-px);font-size:11px;color:var(--accent);line-height:1.6;text-shadow:2px 2px 0 #005a1a,0 0 20px rgba(0,255,65,.5);letter-spacing:.02em}
+.htitle .sub{font-size:6px;color:var(--muted);display:block;margin-top:2px;letter-spacing:.05em}
+.hstats{text-align:right}
+.hlvl{font-family:var(--font-px);font-size:9px;color:var(--accent3);text-shadow:1px 1px 0 #5a5a00;line-height:1.8}
+.hrank{font-family:var(--font-vt);font-size:16px;color:var(--accent2);letter-spacing:.06em}
+.xpbar-wrap{margin-top:8px}
+.xpbar-info{display:flex;justify-content:space-between;font-family:var(--font-px);font-size:6px;color:var(--muted);margin-bottom:4px;letter-spacing:.04em}
+.xpbar-track{height:8px;background:var(--muted2);border:2px solid var(--muted);image-rendering:pixelated}
+.xpbar-fill{height:100%;background:repeating-linear-gradient(90deg,var(--accent) 0,var(--accent) 6px,#005a1a 6px,#005a1a 8px);transition:width .4s steps(10)}
+nav{background:var(--surface);border-bottom:3px solid var(--border2);display:flex;padding:4px 6px;gap:2px;position:sticky;top:75px;z-index:19}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-family:var(--font-px);font-size:5px;letter-spacing:.03em;color:var(--muted);background:none;border:none;cursor:pointer;transition:all .1s;text-transform:uppercase}
+.nb .px-icon{font-size:18px;font-family:var(--font-vt);line-height:1}
+.nb.on{color:var(--accent);background:var(--muted2);box-shadow:inset 0 0 0 2px var(--accent)}
+main{padding:10px;padding-bottom:30px}
 .panel{display:none}
-.panel.on{display:block;animation:fi .2s ease}
-@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.panel.on{display:block;animation:fi .15s steps(3)}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.metric{background:var(--surface2);border:2px solid var(--border2);padding:10px 10px 8px;position:relative}
+.metric::after{content:'';position:absolute;bottom:0;right:0;width:6px;height:6px;background:var(--accent);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.mv{font-family:var(--font-px);font-size:18px;color:var(--accent);text-shadow:2px 2px 0 #003310;line-height:1.2}
+.ml{font-family:var(--font-px);font-size:5px;color:var(--muted);margin-top:4px;letter-spacing:.04em;text-transform:uppercase}
+.card{background:var(--surface);border:2px solid var(--border2);padding:12px;margin-bottom:8px;position:relative}
+.card::before{content:'▶';font-family:var(--font-vt);position:absolute;top:8px;left:8px;font-size:12px;color:var(--accent);opacity:.5}
+.ctitle{font-family:var(--font-px);font-size:6px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;padding-left:18px}
+.sec{font-family:var(--font-px);font-size:6px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin:12px 0 8px;display:flex;align-items:center;gap:6px}
+.sec::after{content:'';flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--muted2) 0,var(--muted2) 4px,transparent 4px,transparent 8px)}
 
-/* METRICS */
-.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:12px 14px}
-.mv{font-family:'DM Serif Display',serif;font-size:26px;line-height:1}
-.ml{font-size:10px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.05em}
-.accent{color:var(--accent)}
+/* STREAK */
+.streak-card{background:var(--surface);border:3px solid var(--accent);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;position:relative}
+.streak-card::before{content:'★';font-family:var(--font-vt);position:absolute;top:-1px;right:8px;font-size:20px;color:var(--accent3);text-shadow:1px 1px 0 #5a5a00}
+.streak-num{font-family:var(--font-px);font-size:28px;color:var(--accent);text-shadow:3px 3px 0 #003310;line-height:1;min-width:52px;text-align:center}
+.streak-title{font-family:var(--font-px);font-size:7px;color:var(--text);letter-spacing:.03em;text-transform:uppercase;line-height:2}
+.streak-sub{font-family:var(--font-vt);font-size:16px;color:var(--muted);margin-top:2px}
 
-/* CARDS */
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px}
-.ctitle{font-size:10px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
-.sec{font-size:10px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:14px 0 8px}
+/* RANK */
+.rank-card{background:var(--surface);border:2px solid var(--border2);padding:12px;margin-bottom:8px}
+.rank-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.rank-lbl{font-family:var(--font-px);font-size:6px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.rank-badge{font-family:var(--font-px);font-size:9px;padding:4px 10px;border:2px solid}
+.rank-progress{height:10px;background:var(--muted2);border:2px solid var(--muted);margin-bottom:5px;image-rendering:pixelated}
+.rank-fill{height:100%;transition:width .6s steps(10)}
+.rank-next{font-family:var(--font-px);font-size:5px;color:var(--muted);letter-spacing:.04em}
+
+/* GLOBAL ACHIEVEMENTS */
+.ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.ach{background:var(--surface2);border:2px solid var(--border2);padding:10px;display:flex;align-items:flex-start;gap:8px}
+.ach.unlocked{border-color:var(--accent2);background:rgba(255,0,255,.06)}
+.ach-icon{font-size:24px;flex-shrink:0;filter:grayscale(1) brightness(.3);transition:filter .3s}
+.ach.unlocked .ach-icon{filter:none;animation:iconpop .3s steps(3)}
+@keyframes iconpop{from{transform:scale(.5)}to{transform:scale(1)}}
+.ach-name{font-family:var(--font-px);font-size:6px;color:var(--muted);line-height:1.8;text-transform:uppercase;letter-spacing:.03em}
+.ach.unlocked .ach-name{color:var(--accent2)}
+.ach-desc{font-family:var(--font-vt);font-size:14px;color:var(--muted);margin-top:1px;line-height:1.2}
+.ach-lock{font-family:var(--font-px);font-size:5px;color:var(--muted2);margin-top:3px;letter-spacing:.03em}
+.ach.unlocked .ach-lock{color:var(--accent);opacity:.7}
+
+/* CANDIDATE LOGROS */
+.cand-block{background:var(--surface);border:2px solid var(--border2);margin-bottom:8px}
+.cand-head{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:2px solid var(--border2);cursor:pointer;user-select:none}
+.cand-head:hover{background:var(--muted2)}
+.cand-av{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-family:var(--font-px);font-size:8px;flex-shrink:0;border:2px solid}
+.cand-name{font-family:var(--font-px);font-size:9px;flex:1;text-shadow:1px 1px 0 #003310}
+.cand-progress-wrap{flex-shrink:0;text-align:right}
+.cand-pct{font-family:var(--font-px);font-size:7px;color:var(--accent3)}
+.cand-pbar{width:60px;height:5px;background:var(--muted2);border:1px solid var(--muted);margin-top:3px}
+.cand-pfill{height:100%;background:var(--accent3);transition:width .3s steps(6)}
+.cand-toggle{font-family:var(--font-vt);font-size:18px;color:var(--muted);margin-left:6px}
+.cand-logros{padding:10px 12px;display:none}
+.cand-logros.open{display:block}
+.clogro-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--muted2)}
+.clogro-row:last-child{border-bottom:none}
+.clogro-icon{font-size:18px;font-family:var(--font-vt);flex-shrink:0;filter:grayscale(1) brightness(.25)}
+.clogro-row.done .clogro-icon{filter:none}
+.clogro-info{flex:1}
+.clogro-name{font-family:var(--font-px);font-size:6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;line-height:1.8}
+.clogro-row.done .clogro-name{color:var(--accent2)}
+.clogro-desc{font-family:var(--font-vt);font-size:13px;color:var(--muted);line-height:1.1}
+.clogro-xp{font-family:var(--font-px);font-size:6px;flex-shrink:0}
+.clogro-row.done .clogro-xp{color:var(--accent3)}
+.clogro-row:not(.done) .clogro-xp{color:var(--muted2)}
 
 /* CITA CARDS */
-.cc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 13px;margin-bottom:8px;display:flex;align-items:flex-start;gap:10px;transition:border-color .15s}
-.cc:active{border-color:#ccc}
-.cc.star{border-left:2.5px solid var(--accent)}
-.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:14px;font-weight:400;flex-shrink:0}
+.cc{background:var(--surface);border:2px solid var(--border2);padding:10px;margin-bottom:6px;display:flex;align-items:flex-start;gap:8px;transition:border-color .1s}
+.cc:active{border-color:var(--accent)}
+.cc.star{border-left:4px solid var(--accent3)}
+.av{width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-family:var(--font-px);font-size:8px;font-weight:700;flex-shrink:0;border:2px solid}
 .ci{flex:1;min-width:0}
 .crow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px}
-.cn{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cm{font-size:11px;color:var(--muted);margin-bottom:5px}
-.cb{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-.badge{font-size:10px;font-weight:500;padding:2px 7px;border-radius:5px}
-.arr{font-size:10px;color:var(--muted2)}
-.dlt{font-size:10px;font-weight:500}
+.cn{font-family:var(--font-px);font-size:9px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:1px 1px 0 #003310}
+.cm{font-family:var(--font-vt);font-size:15px;color:var(--muted);margin-bottom:4px;line-height:1.1}
+.cb{display:flex;flex-wrap:wrap;align-items:center;gap:3px}
+.badge{font-family:var(--font-px);font-size:5px;padding:2px 5px;border:2px solid;letter-spacing:.03em}
+.arr{font-family:var(--font-vt);font-size:16px;color:var(--muted2)}
+.dlt{font-family:var(--font-px);font-size:7px}
 .dlt.up{color:var(--green)}.dlt.dn{color:var(--red)}.dlt.eq{color:var(--muted2)}
-.del-btn{background:none;border:none;cursor:pointer;color:var(--muted2);font-size:16px;padding:4px;border-radius:6px;align-self:center;flex-shrink:0;transition:color .15s;line-height:1}
-.del-btn:hover{color:var(--red)}
-
-.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px;line-height:1.8}
-
-/* LEGEND */
-.tleg{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
-.tleg span{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:3px}
-.tleg i{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0}
-.cleg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.cleg span{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:3px}
-.cleg i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.del-btn{background:none;border:2px solid var(--muted2);cursor:pointer;color:var(--muted2);font-size:14px;padding:3px 5px;font-family:var(--font-vt);align-self:center;flex-shrink:0;transition:all .1s;line-height:1}
+.del-btn:hover{border-color:var(--red);color:var(--red)}
+.empty{text-align:center;padding:32px 16px;color:var(--muted);font-family:var(--font-px);font-size:7px;line-height:2.5;border:2px dashed var(--muted2)}
+.tleg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;padding-left:18px}
+.tleg span{font-family:var(--font-px);font-size:5px;color:var(--muted);display:flex;align-items:center;gap:3px}
+.tleg i{width:8px;height:8px;display:inline-block;flex-shrink:0;border:1px solid rgba(255,255,255,.2)}
+.cleg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;padding-left:18px}
+.cleg span{font-family:var(--font-px);font-size:5px;color:var(--muted);display:flex;align-items:center;gap:3px}
+.cleg i{width:8px;height:8px;display:inline-block}
 
 /* FORM */
-.fcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px}
-.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fcard{background:var(--surface);border:2px solid var(--border2);padding:14px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .field{display:flex;flex-direction:column;gap:3px}
-.field label{font-size:10px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.field input,.field select,.field textarea{font-family:'DM Sans',sans-serif;font-size:13px;padding:9px 10px;border:1px solid var(--border);border-radius:var(--rs);background:var(--bg);color:var(--text);outline:none;transition:border-color .15s;width:100%}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);background:#fff}
+.field label{font-family:var(--font-px);font-size:5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.field input,.field select,.field textarea{font-family:var(--font-vt);font-size:18px;padding:6px 8px;border:2px solid var(--border2);background:var(--muted2);color:var(--text);outline:none;transition:border-color .1s;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);background:#0a1a0a}
+.field select option{background:var(--surface2)}
 .field textarea{resize:vertical}
-.fullfield{margin-bottom:10px}
-.btn-save{width:100%;padding:13px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);cursor:pointer;margin-top:6px;transition:opacity .15s}
-.btn-save:active{opacity:.82}
-.savemsg{font-size:12px;text-align:center;padding:7px;margin-top:8px;border-radius:var(--rs);min-height:16px}
-.savemsg.ok{background:var(--green-bg);color:var(--green)}
-.savemsg.err{background:var(--red-bg);color:var(--red)}
+.fullfield{margin-bottom:8px}
+.btn-save{width:100%;padding:12px;font-family:var(--font-px);font-size:9px;letter-spacing:.08em;text-transform:uppercase;background:var(--muted2);color:var(--accent);border:none;box-shadow:0 4px 0 0 #003310,4px 0 0 0 #003310,-1px -1px 0 0 var(--accent),3px 3px 0 0 var(--accent);cursor:pointer;margin-top:8px;transition:all .05s}
+.btn-save:active{box-shadow:0 2px 0 0 #003310,2px 0 0 0 #003310,-1px -1px 0 0 var(--accent),1px 1px 0 0 var(--accent);transform:translate(2px,2px)}
+.savemsg{font-family:var(--font-px);font-size:6px;text-align:center;padding:6px;margin-top:6px;min-height:14px;letter-spacing:.04em}
+.savemsg.ok{background:var(--green-bg);color:var(--green);border:2px solid var(--green)}
+.savemsg.err{background:var(--red-bg);color:var(--red);border:2px solid var(--red)}
 
-/* SHARE PANEL */
-.share-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:10px}
-.share-title{font-size:13px;font-weight:500;margin-bottom:4px}
-.share-desc{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px}
-.btn-sec{width:100%;padding:11px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;border-radius:var(--rs);cursor:pointer;transition:opacity .15s;margin-bottom:8px;border:1.5px solid}
-.btn-export{background:var(--accent);color:#fff;border-color:var(--accent)}
-.btn-import{background:#fff;color:var(--text);border-color:var(--border)}
-.btn-sec:active{opacity:.82}
-.import-area{width:100%;min-height:80px;font-family:'DM Sans',sans-serif;font-size:12px;padding:9px 10px;border:1px solid var(--border);border-radius:var(--rs);background:var(--bg);color:var(--text);resize:vertical;margin-bottom:8px;outline:none}
+/* SHARE */
+.share-box{background:var(--surface);border:2px solid var(--border2);padding:14px;margin-bottom:8px}
+.share-title{font-family:var(--font-px);font-size:8px;color:var(--accent);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;text-shadow:1px 1px 0 #003310}
+.share-desc{font-family:var(--font-vt);font-size:16px;color:var(--muted);line-height:1.4;margin-bottom:10px}
+.btn-sec{width:100%;padding:10px;font-family:var(--font-px);font-size:7px;letter-spacing:.06em;text-transform:uppercase;background:var(--muted2);border:none;cursor:pointer;margin-bottom:6px;transition:all .05s}
+.btn-sec:active{transform:translate(2px,2px)}
+.btn-export{color:var(--accent);box-shadow:0 3px 0 0 #003310,3px 0 0 0 #003310,-1px -1px 0 0 var(--accent),2px 2px 0 0 var(--accent)}
+.btn-import{color:var(--muted);box-shadow:0 3px 0 0 #0a1a0a,3px 0 0 0 #0a1a0a,-1px -1px 0 0 var(--border2),2px 2px 0 0 var(--border2)}
+.import-area{width:100%;min-height:70px;font-family:var(--font-vt);font-size:16px;padding:8px;border:2px solid var(--border2);background:var(--muted2);color:var(--text);resize:vertical;margin-bottom:8px;outline:none}
 .import-area:focus{border-color:var(--accent)}
 .hidden{display:none}
-.divider{border:none;border-top:1px solid var(--border);margin:14px 0}
+.divider{border:none;border-top:3px solid var(--border2);margin:12px 0}
+.xp-toast{position:fixed;top:90px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--muted2);box-shadow:0 4px 0 0 #003310,4px 0 0 0 #003310,-1px -1px 0 0 var(--accent3),3px 3px 0 0 var(--accent3);padding:8px 16px;font-family:var(--font-px);font-size:10px;color:var(--accent3);letter-spacing:.08em;opacity:0;transition:all .15s steps(3);z-index:500;white-space:nowrap;pointer-events:none}
+.xp-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.blink{animation:blink 1s steps(1) infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* PROFILE PANEL */
+.prof-list{display:flex;flex-direction:column;gap:6px}
+.prof-card{background:var(--surface);border:2px solid var(--border2);padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color .1s}
+.prof-card:active{border-color:var(--accent)}
+.prof-card .av{flex-shrink:0}
+.prof-card-info{flex:1;min-width:0}
+.prof-card-name{font-family:var(--font-px);font-size:10px;color:var(--accent);text-shadow:1px 1px 0 #003310}
+.prof-card-sub{font-family:var(--font-vt);font-size:14px;color:var(--muted);margin-top:2px}
+.prof-card-right{text-align:right;flex-shrink:0}
+.prof-card-tier{margin-bottom:3px}
+.prof-card-acts{font-family:var(--font-px);font-size:6px;color:var(--muted)}
+
+/* PROFILE DETAIL */
+.prof-detail{display:none}
+.prof-detail.open{display:block;animation:fi .15s steps(3)}
+.prof-back{display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:pointer;padding:8px 0}
+.prof-back-btn{font-family:var(--font-px);font-size:7px;color:var(--accent);letter-spacing:.06em}
+.prof-back-btn:hover{color:var(--accent2)}
+.prof-hero{background:var(--surface);border:2px solid var(--border2);padding:14px;margin-bottom:8px;position:relative}
+.prof-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:repeating-linear-gradient(90deg,var(--accent) 0,var(--accent) 6px,transparent 6px,transparent 10px)}
+.prof-hero-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.prof-av-big{width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-family:var(--font-px);font-size:14px;flex-shrink:0;border:3px solid;position:relative}
+.prof-av-big::after{content:'';position:absolute;bottom:-3px;right:-3px;width:8px;height:8px}
+.prof-name{font-family:var(--font-px);font-size:12px;line-height:2;text-shadow:2px 2px 0 #003310}
+.prof-meta{font-family:var(--font-vt);font-size:16px;color:var(--muted);line-height:1.3}
+.prof-stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.prof-stat{background:var(--muted2);border:1px solid var(--border2);padding:7px 8px;text-align:center}
+.prof-stat-val{font-family:var(--font-px);font-size:11px;color:var(--accent);text-shadow:1px 1px 0 #003310}
+.prof-stat-lbl{font-family:var(--font-px);font-size:5px;color:var(--muted);margin-top:3px;letter-spacing:.04em}
+
+/* AI VERDICT */
+.verdict-box{background:var(--surface);border:2px solid var(--accent2);padding:12px;margin-bottom:8px;position:relative}
+.verdict-box::before{content:'▶ AI VERDICT';font-family:var(--font-px);font-size:6px;color:var(--accent2);letter-spacing:.08em;display:block;margin-bottom:8px}
+.verdict-text{font-family:var(--font-vt);font-size:18px;color:var(--text);line-height:1.4}
+.verdict-loading{font-family:var(--font-px);font-size:7px;color:var(--accent2);letter-spacing:.06em;animation:blink 1s steps(1) infinite}
+.verdict-score{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--border2)}
+.verdict-score-lbl{font-family:var(--font-px);font-size:6px;color:var(--muted);letter-spacing:.04em}
+.verdict-score-val{font-family:var(--font-px);font-size:10px}
+.verdict-bar-wrap{flex:1;height:6px;background:var(--muted2);border:1px solid var(--muted)}
+.verdict-bar-fill{height:100%;transition:width .5s steps(8)}
+
+/* CITA HISTORY */
+.hist-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--muted2)}
+.hist-row:last-child{border-bottom:none}
+.hist-num{font-family:var(--font-px);font-size:7px;color:var(--muted);min-width:20px}
+.hist-info{flex:1}
+.hist-ctx{font-family:var(--font-vt);font-size:17px;color:var(--text);line-height:1}
+.hist-meta{font-family:var(--font-px);font-size:5px;color:var(--muted);margin-top:2px;letter-spacing:.03em}
+.hist-badges{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+
+/* CAND ACH in profile */
+.prof-ach-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--muted2)}
+.prof-ach-row:last-child{border-bottom:none}
+.prof-ach-icon{font-size:18px;filter:grayscale(1) brightness(.25);flex-shrink:0}
+.prof-ach-row.done .prof-ach-icon{filter:none}
+.prof-ach-name{font-family:var(--font-px);font-size:6px;color:var(--muted);letter-spacing:.04em}
+.prof-ach-row.done .prof-ach-name{color:var(--accent2)}
+.prof-ach-xp{font-family:var(--font-px);font-size:6px;color:var(--muted2);margin-left:auto;flex-shrink:0}
+.prof-ach-row.done .prof-ach-xp{color:var(--accent3)}
 </style>
 </head>
 <body>
-
+<div class="xp-toast" id="xp-toast">+XP</div>
 <header>
   <div class="hrow">
     <div>
-      <div class="htitle">Ray B</div>
-      <div class="hsub">Matchmaking Study</div>
+      <div class="htitle">RAY.B<span class="blink">_</span><span class="sub">// MATCHMAKING OS v2.1</span></div>
     </div>
-    <div class="hbadge" id="hcount">0 citas</div>
+    <div class="hstats">
+      <div class="hlvl" id="h-level">LVL 01</div>
+      <div class="hrank" id="h-rank-name">ROOKIE</div>
+    </div>
+  </div>
+  <div class="xpbar-wrap">
+    <div class="xpbar-info"><span>EXP</span><span id="xp-txt">000/150</span></div>
+    <div class="xpbar-track"><div class="xpbar-fill" id="xp-bar" style="width:0%"></div></div>
   </div>
 </header>
-
 <nav>
-  <button class="nb on" data-t="overview" onclick="tab('overview')">
-    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
-    Resumen
-  </button>
-  <button class="nb" data-t="citas" onclick="tab('citas')">
-    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-    Citas
-  </button>
-  <button class="nb" data-t="nueva" onclick="tab('nueva')">
-    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-    Nueva
-  </button>
-  <button class="nb" data-t="share" onclick="tab('share')">
-    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-    Compartir
-  </button>
+  <button class="nb on" data-t="overview" onclick="tab('overview')"><span class="px-icon">▦</span>STATS</button>
+  <button class="nb" data-t="logros" onclick="tab('logros')"><span class="px-icon">★</span>LOGROS</button>
+  <button class="nb" data-t="perfiles" onclick="tab('perfiles')"><span class="px-icon">◉</span>PERFILES</button>
+  <button class="nb" data-t="citas" onclick="tab('citas')"><span class="px-icon">♥</span>CITAS</button>
+  <button class="nb" data-t="nueva" onclick="tab('nueva')"><span class="px-icon">✚</span>NUEVA</button>
+  <button class="nb" data-t="share" onclick="tab('share')"><span class="px-icon">⇄</span>SYNC</button>
 </nav>
-
 <main>
-
   <!-- OVERVIEW -->
   <div id="p-overview" class="panel on">
     <div id="metrics" class="metrics"></div>
-    <div class="card">
-      <div class="ctitle">Post-score</div>
+    <div class="card px-corners">
+      <div class="ctitle">POST-SCORE DIST.</div>
       <div id="tleg" class="tleg"></div>
-      <div style="position:relative;height:165px"><canvas id="c1" role="img" aria-label="Tiers post-score"></canvas></div>
+      <div style="position:relative;height:150px"><canvas id="c1" role="img" aria-label="Tiers post-score"></canvas></div>
     </div>
-    <div class="card">
-      <div class="ctitle">Duración &amp; evolución de tier</div>
+    <div class="card px-corners">
+      <div class="ctitle">DURATION + TIER EVO</div>
       <div class="cleg">
-        <span><i style="background:#3B6D11"></i>sube</span>
-        <span><i style="background:#185FA5"></i>igual</span>
-        <span><i style="background:#A32D2D"></i>baja</span>
+        <span><i style="background:#00ff41"></i>SUBE</span>
+        <span><i style="background:#00ffff"></i>IGUAL</span>
+        <span><i style="background:#ff0055"></i>BAJA</span>
       </div>
-      <div style="position:relative;height:165px"><canvas id="c2" role="img" aria-label="Duración y evolución"></canvas></div>
+      <div style="position:relative;height:150px"><canvas id="c2" role="img" aria-label="Duración evolución"></canvas></div>
     </div>
-    <div class="sec">Top candidatas</div>
+    <div class="sec">TOP CANDIDATES</div>
     <div id="top"></div>
   </div>
 
-  <!-- CITAS -->
-  <div id="p-citas" class="panel">
-    <div id="clist"></div>
+  <!-- LOGROS -->
+  <div id="p-logros" class="panel">
+    <div id="streak-area"></div>
+    <div id="rank-area"></div>
+    <div class="sec">GLOBAL ACHIEVEMENTS</div>
+    <div id="ach-grid" class="ach-grid"></div>
+    <div class="sec">CANDIDATE PROGRESS</div>
+    <div id="cand-logros"></div>
   </div>
+
+  <!-- CITAS -->
+  <div id="p-perfiles" class="panel">
+    <div id="prof-list-view" class="prof-list"></div>
+    <div id="prof-detail-view" class="prof-detail"></div>
+  </div>
+
+  <div id="p-citas" class="panel"><div id="clist"></div></div>
 
   <!-- NUEVA -->
   <div id="p-nueva" class="panel">
-    <div class="fcard">
+    <div class="fcard px-corners">
       <div class="frow">
-        <div class="field"><label>Alias *</label><input id="fa" placeholder="SOFIA"></div>
-        <div class="field"><label>Nombre</label><input id="fn" placeholder="Nombre real"></div>
+        <div class="field"><label>ALIAS *</label><input id="fa" placeholder="SOFIA"></div>
+        <div class="field"><label>NOMBRE</label><input id="fn" placeholder="real name"></div>
       </div>
       <div class="frow">
-        <div class="field"><label>Nac.</label><input id="fnac" placeholder="ESP"></div>
-        <div class="field"><label>Edad</label><input id="fed" type="number" placeholder="28"></div>
+        <div class="field"><label>NAC.</label><input id="fnac" placeholder="ESP"></div>
+        <div class="field"><label>EDAD</label><input id="fed" type="number" placeholder="28"></div>
       </div>
       <div class="frow">
-        <div class="field"><label>Distancia</label><input id="fd" placeholder="5KM"></div>
-        <div class="field"><label>Interés en Jaime</label>
+        <div class="field"><label>DIST.</label><input id="fd" placeholder="5KM"></div>
+        <div class="field"><label>INTERES</label>
           <select id="fi"><option>Mucho</option><option selected>Normal</option><option>Poco</option></select>
         </div>
       </div>
       <div class="frow">
-        <div class="field"><label>Contexto</label>
+        <div class="field"><label>CONTEXTO</label>
           <select id="fc"><option>Cafe</option><option>Cena</option><option>Paseo</option><option>Copas</option><option>Actividad</option><option>SeXo SalVajE</option><option>Otro</option></select>
         </div>
-        <div class="field"><label>¿Quién pagó?</label>
+        <div class="field"><label>PAGO</label>
           <select id="fp"><option>Jaime</option><option>Ella</option><option>Mitad</option><option>No Aplica</option></select>
         </div>
       </div>
       <div class="frow">
-        <div class="field"><label>Duración (h)</label><input id="fdu" type="number" step="0.5" placeholder="3"></div>
-        <div class="field"><label>Goleada</label>
+        <div class="field"><label>HORAS</label><input id="fdu" type="number" step="0.5" placeholder="3"></div>
+        <div class="field"><label>GOLEADA</label>
           <select id="fg"><option>No</option><option>Si</option></select>
         </div>
       </div>
       <div class="frow">
-        <div class="field"><label>Pre-score</label>
+        <div class="field"><label>PRE SCORE</label>
           <select id="fpr"><option>Tier God</option><option>Tier S</option><option selected>Tier A</option><option>Tier B</option><option>Tier C</option></select>
         </div>
-        <div class="field"><label>Post-score</label>
+        <div class="field"><label>POST SCORE</label>
           <select id="fpo"><option>Tier God</option><option>Tier S</option><option selected>Tier A</option><option>Tier B</option><option>Tier C</option></select>
         </div>
       </div>
       <div class="frow">
-        <div class="field"><label>Red flags</label>
+        <div class="field"><label>RED FLAGS</label>
           <select id="ffl"><option>SI</option><option>NO</option></select>
         </div>
-        <div class="field"><label>Nueva cita</label>
+        <div class="field"><label>NUEVA CITA</label>
           <select id="fnv"><option>Puede ser....</option><option>SI!</option><option>NO!</option></select>
         </div>
       </div>
-      <div class="field fullfield"><label>Notas</label>
-        <textarea id="fno" rows="2" placeholder="Anotaciones sobre la cita..."></textarea>
+      <div class="field fullfield"><label>NOTAS</label>
+        <textarea id="fno" rows="2" placeholder="> add notes..."></textarea>
       </div>
-      <button class="btn-save" onclick="save()">Guardar cita</button>
+      <button class="btn-save" onclick="save()">[ PRESS A TO SAVE ]</button>
       <div id="smsg" class="savemsg"></div>
     </div>
   </div>
 
-  <!-- COMPARTIR -->
+  <!-- SHARE -->
   <div id="p-share" class="panel">
-    <div class="share-box">
-      <div class="share-title">Exportar mis citas</div>
-      <div class="share-desc">Copia este texto y mándalo por WhatsApp o cualquier app. El otro lo pega abajo para importar.</div>
-      <button class="btn-sec btn-export" onclick="exportData()">Copiar datos para compartir</button>
-      <div id="exp-ok" class="savemsg ok hidden">Copiado al portapapeles</div>
+    <div class="share-box px-corners">
+      <div class="share-title">▶ EXPORT SAVE</div>
+      <div class="share-desc">Copia el texto y mándalo por WhatsApp. El otro lo pega para cargar.</div>
+      <button class="btn-sec btn-export" onclick="exportData()">[ COPY SAVE FILE ]</button>
+      <div id="exp-ok" class="savemsg ok hidden">// COPIED TO CLIPBOARD</div>
     </div>
-    <div class="share-box">
-      <div class="share-title">Importar citas recibidas</div>
-      <div class="share-desc">Pega aquí el texto que te mandaron. Las citas nuevas se añadirán a las tuyas sin borrar nada.</div>
-      <textarea class="import-area" id="imp-txt" placeholder="Pega aquí los datos recibidos..."></textarea>
-      <button class="btn-sec btn-import" onclick="importData()">Importar</button>
+    <div class="share-box px-corners">
+      <div class="share-title">▶ IMPORT SAVE</div>
+      <div class="share-desc">Pega los datos recibidos. Las citas nuevas se fusionan sin borrar las tuyas.</div>
+      <textarea class="import-area" id="imp-txt" placeholder="> PASTE SAVE DATA..."></textarea>
+      <button class="btn-sec btn-import" onclick="importData()">[ LOAD DATA ]</button>
       <div id="imp-msg" class="savemsg hidden"></div>
     </div>
     <hr class="divider">
     <div class="share-box">
-      <div class="share-title" style="color:var(--red)">Borrar todos mis datos</div>
-      <div class="share-desc">Elimina todas las citas guardadas en este dispositivo. Esta acción no se puede deshacer.</div>
-      <button class="btn-sec btn-import" style="color:var(--red);border-color:#ffc2ce" onclick="clearAll()">Borrar todo</button>
+      <div class="share-title" style="color:var(--red)">☠ DANGER ZONE</div>
+      <div class="share-desc">Borra todos los datos de este dispositivo. Irreversible.</div>
+      <button class="btn-sec btn-import" style="color:var(--red);box-shadow:0 3px 0 0 #3a0010,3px 0 0 0 #3a0010,-1px -1px 0 0 var(--red),2px 2px 0 0 var(--red)" onclick="clearAll()">[ WIPE ALL DATA ]</button>
     </div>
   </div>
-
 </main>
 
 <script>
 const TIER=['Tier God','Tier S','Tier A','Tier B','Tier C'];
-const TC={'Tier God':{bg:'#EEEDFE',tx:'#3C3489',dot:'#534AB7'},'Tier S':{bg:'#EAF3DE',tx:'#27500A',dot:'#3B6D11'},'Tier A':{bg:'#E6F1FB',tx:'#0C447C',dot:'#185FA5'},'Tier B':{bg:'#FAEEDA',tx:'#633806',dot:'#BA7517'},'Tier C':{bg:'#FCEBEB',tx:'#791F1F',dot:'#A32D2D'}};
-const AVC=['#c9184a','#534AB7','#3B6D11','#185FA5','#BA7517','#993C1D','#0F6E56','#3C3489','#A32D2D'];
+const TC={
+  'Tier God':{bg:'rgba(255,0,255,.15)',tx:'#ff00ff',dot:'#ff00ff',border:'rgba(255,0,255,.4)'},
+  'Tier S':  {bg:'rgba(0,255,65,.12)', tx:'#00ff41',dot:'#00ff41',border:'rgba(0,255,65,.4)'},
+  'Tier A':  {bg:'rgba(0,255,255,.12)',tx:'#00ffff',dot:'#00ffff',border:'rgba(0,255,255,.4)'},
+  'Tier B':  {bg:'rgba(255,255,0,.1)', tx:'#ffff00',dot:'#ffff00',border:'rgba(255,255,0,.3)'},
+  'Tier C':  {bg:'rgba(255,0,85,.12)', tx:'#ff0055',dot:'#ff0055',border:'rgba(255,0,85,.4)'},
+};
+const AVC=['#00ff41','#ff00ff','#ffff00','#00ffff','#ff0055','#ff8800','#8800ff'];
+
+/* XP thresholds por nivel — curva exponencial */
+const XP_LEVELS=[0,150,350,650,1100,1800,2800,4200,6000,8500,12000];
+
+/* Rangos globales — más exigentes */
+const RANKS=[
+  {name:'ROOKIE', min:0, max:5, color:'#3a7a3a',next:'PLAYER'},
+  {name:'PLAYER', min:5, max:12,color:'#00ffff',next:'VETERAN'},
+  {name:'VETERAN',min:12,max:25,color:'#00ff41',next:'ELITE'},
+  {name:'ELITE',  min:25,max:50,color:'#ffff00',next:'LEGEND'},
+  {name:'LEGEND', min:50,max:999,color:'#ff00ff',next:'MAX'},
+];
+
+/* Logros GLOBALES */
+const GLOBAL_ACH=[
+  {id:'g_firstblood',icon:'🎯',name:'FIRST BLOOD',  desc:'Primera cita registrada',   xp:50, check:c=>c.length>=1},
+  {id:'g_5citas',    icon:'🔥',name:'ON FIRE',       desc:'5 citas totales',           xp:100,check:c=>c.length>=5},
+  {id:'g_10citas',   icon:'💥',name:'VETERAN',       desc:'10 citas totales',          xp:200,check:c=>c.length>=10},
+  {id:'g_25citas',   icon:'⚔️', name:'ELITE PLAYER', desc:'25 citas totales',          xp:400,check:c=>c.length>=25},
+  {id:'g_50citas',   icon:'👑',name:'LEGEND',        desc:'50 citas totales',          xp:800,check:c=>c.length>=50},
+  {id:'g_godtier',   icon:'💜',name:'GOD TIER',      desc:'Consigue Tier God en alguna cita',xp:150,check:c=>c.some(x=>x.post==='Tier God')},
+  {id:'g_clean',     icon:'✅',name:'CLEAN RECORD',  desc:'Una cita sin red flags',    xp:80, check:c=>c.some(x=>x.flag==='NO')},
+  {id:'g_si',        icon:'⚡',name:'CONVERTER',     desc:'Primer SI! conseguido',     xp:120,check:c=>c.some(x=>x.nueva==='SI!')},
+  {id:'g_3si',       icon:'🌟',name:'SERIAL CLOSER', desc:'3 SI! conseguidos',         xp:300,check:c=>c.filter(x=>x.nueva==='SI!').length>=3},
+  {id:'g_marathon',  icon:'🌙',name:'NIGHT OWL',     desc:'Cita de 8h o más',          xp:100,check:c=>c.some(x=>parseFloat(x.dur)>=8)},
+  {id:'g_5clean',    icon:'🛡️', name:'UNTOUCHABLE',  desc:'5 citas sin red flags',     xp:250,check:c=>c.filter(x=>x.flag==='NO').length>=5},
+  {id:'g_3diff',     icon:'🗺️', name:'EXPLORER',     desc:'Citas con 3 países distintos',xp:180,check:c=>{const p=new Set(c.map(x=>x.nac));return p.size>=3}},
+];
+
+/* Logros POR CANDIDATA */
+const CAND_ACH=[
+  {id:'c_first',  icon:'💬',name:'FIRST DATE',   desc:'Primera cita registrada',          xp:30, check:(cc)=>cc.length>=1},
+  {id:'c_second', icon:'🔄',name:'SECOND DATE',  desc:'Segunda cita con ella',            xp:50, check:(cc)=>cc.length>=2},
+  {id:'c_third',  icon:'🔥',name:'HAT TRICK',    desc:'Tercera cita con ella',            xp:100,check:(cc)=>cc.length>=3},
+  {id:'c_marathon',icon:'⏱️',name:'MARATHON',    desc:'Cita de 4h o más con ella',        xp:60, check:(cc)=>cc.some(x=>parseFloat(x.dur)>=4)},
+  {id:'c_ultra',  icon:'🌙',name:'ULTRA MARATHON',desc:'Cita de 8h o más con ella',       xp:120,check:(cc)=>cc.some(x=>parseFloat(x.dur)>=8)},
+  {id:'c_clean',  icon:'✨',name:'CLEAN RECORD', desc:'Cita sin red flags con ella',       xp:50, check:(cc)=>cc.some(x=>x.flag==='NO')},
+  {id:'c_tierup', icon:'📈',name:'TIER UP',      desc:'Post-score sube respecto al pre',  xp:60, check:(cc)=>cc.some(x=>tScore(x.post)>tScore(x.pre))},
+  {id:'c_god',    icon:'👑',name:'GOD TIER',     desc:'Alcanza Tier God con ella',         xp:150,check:(cc)=>cc.some(x=>x.post==='Tier God')},
+  {id:'c_si',     icon:'💚',name:'CONFIRMED',    desc:'Consigue un SI! con ella',          xp:100,check:(cc)=>cc.some(x=>x.nueva==='SI!')},
+  {id:'c_paga',   icon:'💸',name:'FREE LOADER',  desc:'Ella paga alguna vez',             xp:80, check:(cc)=>cc.some(x=>x.pago==='Ella'||x.pago==='Mitad')},
+];
+
 const SEED=[
   {id:'s1',alias:'REBECA',nac:'MEX',edad:30,dist:'5KM',interes:'Poco',ctx:'SeXo SalVajE',pago:'No Aplica',dur:2,pre:'Tier B',post:'Tier B',gol:'Si',flag:'SI',nueva:'NO!',notas:''},
   {id:'s2',alias:'MARINA',nac:'ESP',edad:31,dist:'60KM',interes:'Mucho',ctx:'Cafe',pago:'Jaime',dur:8,pre:'Tier God',post:'Tier God',gol:'Si',flag:'SI',nueva:'Puede ser....',notas:''},
@@ -265,52 +439,86 @@ const SEED=[
   {id:'s9',alias:'VAI',nac:'CHILE',edad:29,dist:'100KM',interes:'Normal',ctx:'Cena',pago:'Jaime',dur:5,pre:'Tier S',post:'Tier B',gol:'No',flag:'SI',nueva:'NO!',notas:''}
 ];
 
-let citas=[];
-let c1inst,c2inst;
-let curTab='overview';
+let citas=[];let c1inst,c2inst;let curTab='overview';
 
-function load(){
-  const raw=localStorage.getItem('rayb_citas');
-  if(raw){try{citas=JSON.parse(raw)}catch{citas=SEED}}
-  else{citas=SEED;persist()}
-}
+function load(){const raw=localStorage.getItem('rayb_citas');if(raw){try{citas=JSON.parse(raw)}catch{citas=SEED}}else{citas=SEED;persist()}}
 function persist(){localStorage.setItem('rayb_citas',JSON.stringify(citas))}
-
-function ts(){return Date.now().toString(36)}
+function tss(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
 function tScore(t){return 5-TIER.indexOf(t)}
 
-function tbadge(t){
-  const c=TC[t]||TC['Tier B'];
-  return`<span class="badge" style="background:${c.bg};color:${c.tx}">${t}</span>`;
+/* XP total acumulado */
+function calcXP(){
+  let xp=0;
+  /* XP por citas */
+  citas.forEach(c=>{
+    xp+=20;
+    if(tScore(c.post)>tScore(c.pre))xp+=20;
+    if(c.flag==='NO')xp+=25;
+    if(c.post==='Tier S')xp+=20;
+    if(c.post==='Tier God')xp+=40;
+    if(parseFloat(c.dur)>=4)xp+=15;
+    if(parseFloat(c.dur)>=8)xp+=25;
+    if(c.nueva==='SI!')xp+=50;
+  });
+  /* XP por logros globales desbloqueados */
+  GLOBAL_ACH.forEach(a=>{if(a.check(citas))xp+=a.xp});
+  /* XP por logros de candidata */
+  const byCand=groupByCand();
+  Object.values(byCand).forEach(cc=>{
+    CAND_ACH.forEach(a=>{if(a.check(cc))xp+=a.xp});
+  });
+  return xp;
 }
+
+function getLevel(xp){
+  let lv=1;
+  for(let i=1;i<XP_LEVELS.length;i++){if(xp>=XP_LEVELS[i])lv=i+1;else break;}
+  return Math.min(lv,XP_LEVELS.length);
+}
+
+function getRank(n){return RANKS.find(r=>n>=r.min&&n<r.max)||RANKS[RANKS.length-1]}
+
+function groupByCand(){
+  const m={};
+  citas.forEach(c=>{if(!m[c.alias])m[c.alias]=[];m[c.alias].push(c)});
+  return m;
+}
+
+function updateHeader(){
+  const xp=calcXP();
+  const lv=getLevel(xp);
+  const rank=getRank(citas.length);
+  const lvXP=XP_LEVELS[lv-1]||0;
+  const nextXP=XP_LEVELS[lv]||XP_LEVELS[XP_LEVELS.length-1];
+  const pct=Math.min(100,Math.round(((xp-lvXP)/(nextXP-lvXP))*100));
+  document.getElementById('h-level').textContent='LVL '+String(lv).padStart(2,'0');
+  document.getElementById('h-rank-name').textContent=rank.name;
+  document.getElementById('xp-bar').style.width=pct+'%';
+  document.getElementById('xp-txt').textContent=xp+'/'+nextXP+' XP';
+}
+
+function tbadge(t){const c=TC[t]||TC['Tier B'];return`<span class="badge" style="background:${c.bg};color:${c.tx};border-color:${c.border}">${t.toUpperCase()}</span>`}
 function nbadge(n){
-  if(n==='SI!')return`<span class="badge" style="background:#EAF3DE;color:#27500A">SI!</span>`;
-  if(n==='NO!')return`<span class="badge" style="background:#FCEBEB;color:#791F1F">NO!</span>`;
-  return`<span class="badge" style="background:#E6F1FB;color:#0C447C">Quizás</span>`;
+  if(n==='SI!')return`<span class="badge" style="background:rgba(0,255,65,.12);color:#00ff41;border-color:rgba(0,255,65,.4)">SI!</span>`;
+  if(n==='NO!')return`<span class="badge" style="background:rgba(255,0,85,.12);color:#ff0055;border-color:rgba(255,0,85,.4)">NO!</span>`;
+  return`<span class="badge" style="background:rgba(0,255,255,.1);color:#00ffff;border-color:rgba(0,255,255,.3)">???</span>`;
 }
-function dlt(pre,post){
-  const d=tScore(post)-tScore(pre);
-  if(d>0)return`<span class="dlt up">↑+${d}</span>`;
-  if(d<0)return`<span class="dlt dn">↓${d}</span>`;
-  return`<span class="dlt eq">—</span>`;
-}
-function av(alias,i){
-  const c=AVC[i%AVC.length];
-  return`<div class="av" style="background:${c}16;color:${c}">${alias.slice(0,2)}</div>`;
-}
+function dlt(pre,post){const d=tScore(post)-tScore(pre);if(d>0)return`<span class="dlt up">▲+${d}</span>`;if(d<0)return`<span class="dlt dn">▼${d}</span>`;return`<span class="dlt eq">►0</span>`}
+function av(alias,i){const c=AVC[i%AVC.length];return`<div class="av" style="background:${c}15;color:${c};border-color:${c}60">${alias.slice(0,2)}</div>`}
+
+function showXPToast(txt){const t=document.getElementById('xp-toast');t.textContent=txt;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
 
 function renderMetrics(){
   const n=citas.length;
   const si=citas.filter(c=>c.nueva==='SI!').length;
   const avg=n?(citas.reduce((s,c)=>s+(parseFloat(c.dur)||0),0)/n).toFixed(1):'0';
-  const paga=citas.filter(c=>c.pago==='Jaime').length;
+  const noFlag=citas.filter(c=>c.flag==='NO').length;
   document.getElementById('metrics').innerHTML=`
-    <div class="metric"><div class="mv accent">${n}</div><div class="ml">citas</div></div>
-    <div class="metric"><div class="mv accent">${Math.round(si/Math.max(n,1)*100)}%</div><div class="ml">conversión</div></div>
-    <div class="metric"><div class="mv">${avg}h</div><div class="ml">duración media</div></div>
-    <div class="metric"><div class="mv">${Math.round(paga/Math.max(n,1)*100)}%</div><div class="ml">paga Jaime</div></div>
+    <div class="metric"><div class="mv">${String(n).padStart(2,'0')}</div><div class="ml">CITAS</div></div>
+    <div class="metric"><div class="mv" style="color:#ff00ff;text-shadow:2px 2px 0 #5a005a">${Math.round(si/Math.max(n,1)*100)}%</div><div class="ml">CONV.</div></div>
+    <div class="metric"><div class="mv" style="color:#00ffff;text-shadow:2px 2px 0 #005a5a">${avg}H</div><div class="ml">AVG DUR</div></div>
+    <div class="metric"><div class="mv" style="color:#ffff00;text-shadow:2px 2px 0 #5a5a00">${String(noFlag).padStart(2,'0')}</div><div class="ml">CLEAN</div></div>
   `;
-  document.getElementById('hcount').textContent=`${n} cita${n!==1?'s':''}`;
 }
 
 function renderCharts(){
@@ -319,52 +527,124 @@ function renderCharts(){
   const labs=TIER.filter(t=>counts[t]>0);
   const vals=labs.map(t=>counts[t]);
   const cols=labs.map(t=>TC[t].dot);
-  document.getElementById('tleg').innerHTML=labs.map((t,i)=>`<span><i style="background:${cols[i]}"></i>${t} <b>${vals[i]}</b></span>`).join('');
+  document.getElementById('tleg').innerHTML=labs.map((t,i)=>`<span><i style="background:${cols[i]}"></i>${t.toUpperCase()} <b style="color:${cols[i]}">${vals[i]}</b></span>`).join('');
   if(c1inst)c1inst.destroy();
-  c1inst=new Chart(document.getElementById('c1'),{type:'doughnut',data:{labels:labs,datasets:[{data:vals,backgroundColor:cols,borderWidth:0,hoverOffset:3}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false}}}});
+  c1inst=new Chart(document.getElementById('c1'),{type:'bar',data:{labels:labs.map(l=>l.toUpperCase()),datasets:[{data:vals,backgroundColor:cols.map(c=>c+'30'),borderColor:cols,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1,font:{size:9,family:'Share Tech Mono'},color:'#3a7a3a'},grid:{color:'rgba(0,255,65,.06)'}},x:{ticks:{font:{size:6,family:'Press Start 2P'},color:'#3a7a3a'},grid:{display:false}}}}});
   if(c2inst)c2inst.destroy();
-  c2inst=new Chart(document.getElementById('c2'),{type:'bar',data:{labels:citas.map(c=>c.alias),datasets:[{data:citas.map(c=>parseFloat(c.dur)||0),backgroundColor:citas.map(c=>{const d=tScore(c.post)-tScore(c.pre);return d>0?'#3B6D11':d<0?'#A32D2D':'#185FA5'}),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:2,font:{size:10,family:'DM Sans'}},grid:{color:'#f0f0ee'}},x:{ticks:{font:{size:9,family:'DM Sans'},autoSkip:false,maxRotation:45},grid:{display:false}}}}});
+  c2inst=new Chart(document.getElementById('c2'),{type:'bar',data:{labels:citas.map(c=>c.alias),datasets:[{data:citas.map(c=>parseFloat(c.dur)||0),backgroundColor:citas.map(c=>{const d=tScore(c.post)-tScore(c.pre);return d>0?'#00ff4130':d<0?'#ff005530':'#00ffff30'}),borderColor:citas.map(c=>{const d=tScore(c.post)-tScore(c.pre);return d>0?'#00ff41':d<0?'#ff0055':'#00ffff'}),borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:2,font:{size:9,family:'Share Tech Mono'},color:'#3a7a3a'},grid:{color:'rgba(0,255,65,.06)'}},x:{ticks:{font:{size:6,family:'Press Start 2P'},color:'#3a7a3a',autoSkip:false,maxRotation:45},grid:{display:false}}}}});
 }
 
 function renderTop(){
   const top=[...citas].sort((a,b)=>{const ns={'SI!':3,'Puede ser....':2,'NO!':0};const ts=tScore(b.post)-tScore(a.post);return ts!==0?ts:(ns[b.nueva]||0)-(ns[a.nueva]||0)}).slice(0,3);
-  document.getElementById('top').innerHTML=top.map((c,i)=>`
-    <div class="cc star">
-      ${av(c.alias,i)}
+  document.getElementById('top').innerHTML=top.length?top.map((c,i)=>`
+    <div class="cc star">${av(c.alias,i)}
       <div class="ci">
         <div class="crow"><span class="cn">${c.alias}</span>${nbadge(c.nueva)}</div>
-        <div class="cm">${c.nac}${c.edad?' · '+c.edad+' años':''} · ${c.ctx} · ${c.dur}h</div>
-        <div class="cb">${tbadge(c.post)} ${dlt(c.pre,c.post)} <span class="badge" style="background:${c.flag==='NO'?'#EAF3DE':'#FCEBEB'};color:${c.flag==='NO'?'#27500A':'#791F1F'}">${c.flag==='NO'?'sin flags':'flags'}</span></div>
+        <div class="cm">${c.nac}${c.edad?' / '+c.edad:''} / ${c.ctx} / ${c.dur}H</div>
+        <div class="cb">${tbadge(c.post)} ${dlt(c.pre,c.post)} <span class="badge" style="background:${c.flag==='NO'?'rgba(0,255,65,.12)':'rgba(255,0,85,.12)'};color:${c.flag==='NO'?'#00ff41':'#ff0055'};border-color:${c.flag==='NO'?'rgba(0,255,65,.4)':'rgba(255,0,85,.4)'}">${c.flag==='NO'?'CLEAN':'FLAGS'}</span></div>
       </div>
-    </div>`).join('');
+    </div>`).join(''):'<div class="empty">> NO DATA FOUND</div>';
+}
+
+function renderLogros(){
+  const n=citas.length;
+  document.getElementById('streak-area').innerHTML=`
+    <div class="streak-card px-corners">
+      <div class="streak-num">${String(n).padStart(2,'0')}</div>
+      <div><div class="streak-title">CITAS TOTALES</div><div class="streak-sub">&gt; keep grinding, player</div></div>
+    </div>`;
+
+  const rank=getRank(n);
+  const pct=rank.max===999?100:Math.min(100,Math.round(((n-rank.min)/(rank.max-rank.min))*100));
+  document.getElementById('rank-area').innerHTML=`
+    <div class="rank-card px-corners">
+      <div class="rank-row">
+        <span class="rank-lbl">CURRENT RANK</span>
+        <span class="rank-badge" style="color:${rank.color};border-color:${rank.color};background:${rank.color}15">${rank.name}</span>
+      </div>
+      <div class="rank-progress"><div class="rank-fill" style="width:${pct}%;background:repeating-linear-gradient(90deg,${rank.color} 0,${rank.color} 5px,transparent 5px,transparent 7px)"></div></div>
+      <div class="rank-next">&gt; NEXT: ${rank.next}${rank.max!==999?' ('+rank.max+' CITAS)':' (MAX RANK)'}</div>
+    </div>`;
+
+  /* Global achievements */
+  document.getElementById('ach-grid').innerHTML=GLOBAL_ACH.map(a=>{
+    const un=a.check(citas);
+    return`<div class="ach ${un?'unlocked':''}">
+      <div class="ach-icon">${a.icon}</div>
+      <div>
+        <div class="ach-name">${a.name}</div>
+        <div class="ach-desc">${a.desc}</div>
+        <div class="ach-lock">${un?'> UNLOCKED +'+a.xp+' XP':'> LOCKED'}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  /* Candidate logros */
+  const byCand=groupByCand();
+  const aliases=Object.keys(byCand);
+  if(!aliases.length){document.getElementById('cand-logros').innerHTML='<div class="empty">> NO CANDIDATES YET</div>';return;}
+
+  document.getElementById('cand-logros').innerHTML=aliases.map((alias,ai)=>{
+    const cc=byCand[alias];
+    const col=AVC[ai%AVC.length];
+    const total=CAND_ACH.length;
+    const done=CAND_ACH.filter(a=>a.check(cc)).length;
+    const pct=Math.round((done/total)*100);
+    const rows=CAND_ACH.map(a=>{
+      const un=a.check(cc);
+      return`<div class="clogro-row ${un?'done':''}">
+        <div class="clogro-icon">${a.icon}</div>
+        <div class="clogro-info">
+          <div class="clogro-name">${a.name}</div>
+          <div class="clogro-desc">${a.desc}</div>
+        </div>
+        <div class="clogro-xp">${un?'+'+a.xp+' XP':'---'}</div>
+      </div>`;
+    }).join('');
+    return`<div class="cand-block">
+      <div class="cand-head" onclick="toggleCand(this)">
+        <div class="cand-av" style="background:${col}15;color:${col};border-color:${col}60">${alias.slice(0,2)}</div>
+        <div class="cand-name" style="color:${col}">${alias}</div>
+        <div class="cand-progress-wrap">
+          <div class="cand-pct">${done}/${total}</div>
+          <div class="cand-pbar"><div class="cand-pfill" style="width:${pct}%;background:${col}"></div></div>
+        </div>
+        <div class="cand-toggle">▼</div>
+      </div>
+      <div class="cand-logros">${rows}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCand(head){
+  const logros=head.nextElementSibling;
+  const tog=head.querySelector('.cand-toggle');
+  const open=logros.classList.toggle('open');
+  tog.textContent=open?'▲':'▼';
 }
 
 function renderCitas(){
-  if(!citas.length){document.getElementById('clist').innerHTML='<div class="empty">No hay citas aún.<br>Usa "Nueva" para añadir la primera.</div>';return;}
+  if(!citas.length){document.getElementById('clist').innerHTML='<div class="empty">&gt; NO SAVE DATA<br>PRESS + TO INSERT ENTRY</div>';return;}
   document.getElementById('clist').innerHTML=citas.map((c,i)=>`
-    <div class="cc">
-      ${av(c.alias,i)}
+    <div class="cc">${av(c.alias,i)}
       <div class="ci">
         <div class="crow"><span class="cn">${c.alias}</span>${nbadge(c.nueva)}</div>
-        <div class="cm">${c.nac}${c.edad?' · '+c.edad+' años':''} · ${c.ctx} · ${c.dur}h</div>
-        <div class="cb">${tbadge(c.pre)}<span class="arr">→</span>${tbadge(c.post)} ${dlt(c.pre,c.post)} <span class="badge" style="background:${c.flag==='NO'?'#EAF3DE':'#FCEBEB'};color:${c.flag==='NO'?'#27500A':'#791F1F'}">${c.flag==='NO'?'sin flags':'flags'}</span></div>
+        <div class="cm">${c.nac}${c.edad?' / '+c.edad:''} / ${c.ctx} / ${c.dur}H</div>
+        <div class="cb">${tbadge(c.pre)}<span class="arr">→</span>${tbadge(c.post)} ${dlt(c.pre,c.post)} <span class="badge" style="background:${c.flag==='NO'?'rgba(0,255,65,.12)':'rgba(255,0,85,.12)'};color:${c.flag==='NO'?'#00ff41':'#ff0055'};border-color:${c.flag==='NO'?'rgba(0,255,65,.4)':'rgba(255,0,85,.4)'}">${c.flag==='NO'?'CLEAN':'FLAGS'}</span></div>
       </div>
       <button class="del-btn" onclick="del('${c.id}')">✕</button>
     </div>`).join('');
 }
 
-function del(id){
-  if(!confirm('¿Eliminar esta cita?'))return;
-  citas=citas.filter(c=>c.id!==id);persist();render();
-}
+function del(id){if(!confirm('DELETE ENTRY?'))return;citas=citas.filter(c=>c.id!==id);persist();render()}
 
 function save(){
   const alias=document.getElementById('fa').value.trim().toUpperCase();
-  if(!alias){msg('smsg','El alias es obligatorio','err');return;}
+  if(!alias){msg('smsg','ERROR: ALIAS REQUIRED','err');return;}
   const c={
-    id:ts(),alias,
+    id:tss(),alias,
     nombre:document.getElementById('fn').value.trim(),
-    nac:document.getElementById('fnac').value.trim().toUpperCase()||'—',
+    nac:document.getElementById('fnac').value.trim().toUpperCase()||'???',
     edad:parseInt(document.getElementById('fed').value)||null,
     dist:document.getElementById('fd').value.trim(),
     interes:document.getElementById('fi').value,
@@ -378,40 +658,41 @@ function save(){
     nueva:document.getElementById('fnv').value,
     notas:document.getElementById('fno').value.trim()
   };
+
+  const xpBefore=calcXP();
   citas.push(c);persist();
-  msg('smsg','Cita guardada','ok');
+  const xpAfter=calcXP();
+  const gained=xpAfter-xpBefore;
+
+  showXPToast('+'+gained+' EXP!');
+  msg('smsg','ENTRY SAVED! +'+gained+' EXP','ok');
   ['fa','fn','fnac','fed','fd','fdu','fno'].forEach(id=>document.getElementById(id).value='');
-  setTimeout(()=>tab('citas'),800);
+  setTimeout(()=>tab('logros'),900);
+  render();
 }
 
 function exportData(){
   const txt=JSON.stringify(citas);
-  if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>{const el=document.getElementById('exp-ok');el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),2500)})}
-  else{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);const el=document.getElementById('exp-ok');el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),2500)}
+  if(navigator.clipboard){navigator.clipboard.writeText(txt).then(showExp)}
+  else{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showExp()}
 }
+function showExp(){const el=document.getElementById('exp-ok');el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),2500)}
 
 function importData(){
   const raw=document.getElementById('imp-txt').value.trim();
-  if(!raw){msg('imp-msg','Pega los datos primero','err');return;}
+  if(!raw){msg('imp-msg','ERROR: NO DATA','err');return;}
   try{
-    const inc=JSON.parse(raw);
-    if(!Array.isArray(inc))throw new Error();
+    const inc=JSON.parse(raw);if(!Array.isArray(inc))throw new Error();
     const existing=new Set(citas.map(c=>c.alias+'_'+c.ctx+'_'+c.dur));
     let added=0;
-    inc.forEach(c=>{
-      const key=c.alias+'_'+c.ctx+'_'+c.dur;
-      if(!existing.has(key)){citas.push({...c,id:ts()});existing.add(key);added++;}
-    });
+    inc.forEach(c=>{const key=c.alias+'_'+c.ctx+'_'+c.dur;if(!existing.has(key)){citas.push({...c,id:tss()});existing.add(key);added++;}});
     persist();render();
-    msg('imp-msg',`${added} cita${added!==1?'s':''} importada${added!==1?'s':''}. Ya tienes ${citas.length} en total.`,'ok');
+    msg('imp-msg','LOADED: +'+added+' ENTRIES','ok');
     document.getElementById('imp-txt').value='';
-  }catch{msg('imp-msg','Datos inválidos. Asegúrate de copiar todo el texto.','err')}
+  }catch{msg('imp-msg','ERROR: INVALID FORMAT','err')}
 }
 
-function clearAll(){
-  if(!confirm('¿Borrar todas las citas de este dispositivo?'))return;
-  citas=[];persist();render();
-}
+function clearAll(){if(!confirm('WIPE ALL DATA?'))return;citas=[];persist();render()}
 
 function msg(id,txt,type){
   const el=document.getElementById(id);
@@ -421,8 +702,9 @@ function msg(id,txt,type){
 }
 
 function render(){
-  renderMetrics();
+  updateHeader();renderMetrics();
   if(curTab==='overview'){renderTop();setTimeout(renderCharts,30);}
+  if(curTab==='logros')renderLogros();
   if(curTab==='citas')renderCitas();
 }
 
@@ -431,8 +713,146 @@ function tab(name){
   document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('on',b.dataset.t===name));
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+name));
   if(name==='overview'){renderTop();setTimeout(renderCharts,30);}
+  if(name==='logros')renderLogros();
   if(name==='citas')renderCitas();
+  if(name==='perfiles')renderPerfilesList();
 }
+
+/* ── PERFILES ── */
+function renderPerfilesList(){
+  const byCand=groupByCand();
+  const aliases=Object.keys(byCand);
+  const listEl=document.getElementById('prof-list-view');
+  const detEl=document.getElementById('prof-detail-view');
+  detEl.classList.remove('open');
+  listEl.style.display='flex';
+  listEl.style.flexDirection='column';
+  listEl.style.gap='6px';
+  if(!aliases.length){listEl.innerHTML='<div class="empty">> NO CANDIDATES YET<br>ADD CITAS FIRST</div>';return;}
+  listEl.innerHTML=aliases.map((alias,i)=>{
+    const cc=byCand[alias];
+    const col=AVC[i%AVC.length];
+    const best=cc.reduce((b,c)=>tScore(c.post)>tScore(b.post)?c:b,cc[0]);
+    const done=CAND_ACH.filter(a=>a.check(cc)).length;
+    return`<div class="prof-card" onclick="openProfile('${alias}')">
+      <div class="av" style="background:${col}15;color:${col};border-color:${col}60">${alias.slice(0,2)}</div>
+      <div class="prof-card-info">
+        <div class="prof-card-name" style="color:${col}">${alias}</div>
+        <div class="prof-card-sub">${cc[0].nac}${cc[0].edad?' / '+cc[0].edad+' anos':''} · ${cc.length} cita${cc.length!==1?'s':''}</div>
+      </div>
+      <div class="prof-card-right">
+        <div class="prof-card-tier">${tbadge(best.post)}</div>
+        <div class="prof-card-acts">${done}/${CAND_ACH.length} LOGROS ▶</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function openProfile(alias){
+  const byCand=groupByCand();
+  const cc=byCand[alias];
+  if(!cc)return;
+  const ai=Object.keys(byCand).indexOf(alias);
+  const col=AVC[ai%AVC.length];
+  const listEl=document.getElementById('prof-list-view');
+  const detEl=document.getElementById('prof-detail-view');
+  listEl.style.display='none';
+  detEl.classList.add('open');
+  const avgDur=(cc.reduce((s,c)=>s+(parseFloat(c.dur)||0),0)/cc.length).toFixed(1);
+  const bestTier=cc.reduce((b,c)=>tScore(c.post)>tScore(b.post)?c:b,cc[0]).post;
+  const siCount=cc.filter(c=>c.nueva==='SI!').length;
+  const noFlagCount=cc.filter(c=>c.flag==='NO').length;
+  const doneAch=CAND_ACH.filter(a=>a.check(cc));
+  const histRows=cc.map((c,i)=>`
+    <div class="hist-row">
+      <div class="hist-num">#${String(i+1).padStart(2,'0')}</div>
+      <div class="hist-info">
+        <div class="hist-ctx">${c.ctx} · ${c.dur}H · ${c.pago==='Jaime'?'Jaime pago':c.pago==='Ella'?'Ella pago':'Mitad'}</div>
+        <div class="hist-meta">${c.nac} / interés: ${c.interes}</div>
+        <div class="hist-badges">${tbadge(c.pre)}<span class="arr" style="font-size:12px">→</span>${tbadge(c.post)} ${dlt(c.pre,c.post)} <span class="badge" style="background:${c.flag==='NO'?'rgba(0,255,65,.12)':'rgba(255,0,85,.12)'};color:${c.flag==='NO'?'#00ff41':'#ff0055'};border-color:${c.flag==='NO'?'rgba(0,255,65,.4)':'rgba(255,0,85,.4)'}">${c.flag==='NO'?'CLEAN':'FLAGS'}</span> ${nbadge(c.nueva)}</div>
+        ${c.notas?`<div style="font-family:var(--font-vt);font-size:13px;color:var(--muted);margin-top:3px">"${c.notas}"</div>`:''}
+      </div>
+    </div>`).join('');
+  const achRows=CAND_ACH.map(a=>{
+    const un=a.check(cc);
+    return`<div class="prof-ach-row ${un?'done':''}">
+      <div class="prof-ach-icon">${a.icon}</div>
+      <div style="flex:1">
+        <div class="prof-ach-name">${a.name}</div>
+        <div style="font-family:var(--font-vt);font-size:12px;color:var(--muted)">${a.desc}</div>
+      </div>
+      <div class="prof-ach-xp">${un?'+'+a.xp+'XP':'---'}</div>
+    </div>`;
+  }).join('');
+  detEl.innerHTML=`
+    <div class="prof-back" onclick="backToList()">
+      <span class="prof-back-btn">◀ VOLVER AL ROSTER</span>
+    </div>
+    <div class="prof-hero px-corners">
+      <div class="prof-hero-row">
+        <div class="prof-av-big" style="background:${col}15;color:${col};border-color:${col}">${alias.slice(0,2)}</div>
+        <div>
+          <div class="prof-name" style="color:${col}">${alias}</div>
+          <div class="prof-meta">${cc[0].nac}${cc[0].edad?' · '+cc[0].edad+' anos':''} · ${cc[0].dist||'—'}</div>
+          <div class="prof-meta">Interés en Jaime: ${cc[0].interes}</div>
+        </div>
+      </div>
+      <div class="prof-stats-grid">
+        <div class="prof-stat"><div class="prof-stat-val">${String(cc.length).padStart(2,'0')}</div><div class="prof-stat-lbl">CITAS</div></div>
+        <div class="prof-stat"><div class="prof-stat-val" style="color:${TC[bestTier].tx}">${bestTier.replace('Tier ','')}</div><div class="prof-stat-lbl">BEST</div></div>
+        <div class="prof-stat"><div class="prof-stat-val">${avgDur}H</div><div class="prof-stat-lbl">AVG</div></div>
+        <div class="prof-stat"><div class="prof-stat-val" style="color:${siCount?'#00ff41':'#ff0055'}">${siCount}</div><div class="prof-stat-lbl">SI!</div></div>
+        <div class="prof-stat"><div class="prof-stat-val" style="color:${noFlagCount?'#00ff41':'#ff0055'}">${noFlagCount}</div><div class="prof-stat-lbl">CLEAN</div></div>
+        <div class="prof-stat"><div class="prof-stat-val" style="color:var(--accent2)">${doneAch.length}/${CAND_ACH.length}</div><div class="prof-stat-lbl">LOGROS</div></div>
+      </div>
+    </div>
+    <div class="verdict-box" id="verdict-box">
+      <div class="verdict-text"><span class="verdict-loading">ANALIZANDO DATOS</span></div>
+    </div>
+    <div class="card px-corners">
+      <div class="ctitle">HISTORIAL DE CITAS</div>
+      ${histRows}
+    </div>
+    <div class="card px-corners">
+      <div class="ctitle">LOGROS DE ${alias}</div>
+      ${achRows}
+    </div>
+  `;
+  fetchVerdict(alias,cc,doneAch,bestTier,avgDur,siCount,noFlagCount);
+}
+
+async function fetchVerdict(alias,cc,doneAch,bestTier,avgDur,siCount,noFlagCount){
+  const flags=cc.filter(c=>c.flag==='SI').length;
+  const lastNueva=cc[cc.length-1].nueva;
+  const tierEvol=cc.map(c=>c.post).join(' > ');
+  const prompt=`Eres el consejero de amor mas sarcastico y divertido del mundo, con estetica gamer retro de los 90s. Hablas en espanol.
+Analiza los datos de "${alias}" y da UN consejo breve (3 frases max) a Jaime en tono muy divertido y directo, con alguna referencia gaming.
+Datos clave:
+- Citas: ${cc.length}, mejor tier: ${bestTier}, evolucion: ${tierEvol}
+- Duracion media: ${avgDur}h, red flags: ${flags}/${cc.length}, confirmaciones SI!: ${siCount}
+- Logros desbloqueados: ${doneAch.map(a=>a.name).join(', ')||'ninguno'}
+- Ultimo estado: ${lastNueva}, interes de ella: ${cc[0].interes}
+Termina SIEMPRE con una linea: VEREDICTO: [maximo 6 palabras muy directas]
+Solo el texto, sin markdown ni asteriscos.`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:220,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    const txt=(data.content?.[0]?.text||'').replace(/VEREDICTO:/g,'|||VEREDICTO:');
+    const parts=txt.split('|||');
+    const v=document.querySelector('#verdict-box .verdict-text');
+    if(v)v.innerHTML=parts[0]+(parts[1]?`<br><span style="font-family:var(--font-px);font-size:7px;color:var(--accent3);letter-spacing:.05em;display:inline-block;margin-top:6px">▶ ${parts[1].trim()}</span>`:'');
+  }catch(e){
+    const v=document.querySelector('#verdict-box .verdict-text');
+    if(v)v.textContent='ERROR: no se pudo cargar el veredicto.';
+  }
+}
+
+function backToList(){
+  document.getElementById('prof-list-view').style.display='flex';
+  document.getElementById('prof-list-view').style.flexDirection='column';
+  document.getElementById('prof-detail-view').classList.remove('open');
+}
+
 
 load();render();
 </script>
