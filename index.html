@@ -325,7 +325,7 @@ main{padding:10px;padding-bottom:30px}
           </div>
           <div class="frow">
             <div class="field"><label>DIST.</label><input id="fd" placeholder="5KM"></div>
-            <div class="field"><label>INTERES</label>
+            <div class="field"><label>INTERES DE JAIME</label>
               <select id="fi"><option>Mucho</option><option selected>Normal</option><option>Poco</option></select>
             </div>
           </div>
@@ -353,11 +353,11 @@ main{padding:10px;padding-bottom:30px}
           </div>
         </div>
         <div class="frow">
-          <div class="field"><label>RED FLAGS</label>
+          <div class="field"><label>RED FLAGS (JAIME)</label>
             <select id="ffl"><option>SI</option><option>NO</option></select>
           </div>
-          <div class="field"><label>RESULTADO</label>
-            <select id="fnv"><option>Puede ser....</option><option>SI!</option><option>NO!</option></select>
+          <div class="field"><label>JAIME QUIERE REPETIR</label>
+            <select id="fnv"><option value="Puede ser....">Jaime no decide...</option><option value="SI!">SI, Jaime quiere repetir</option><option value="NO!">NO, Jaime no quiere</option></select>
           </div>
         </div>
         <div class="field fullfield"><label>NOTAS</label>
@@ -418,11 +418,11 @@ const GLOBAL_ACH=[
   {id:'g4',icon:'⚔', name:'ELITE PLAYER', desc:'25 citas totales',           xp:400,check:c=>c.length>=25},
   {id:'g5',icon:'👑',name:'LEGEND',        desc:'50 citas totales',           xp:800,check:c=>c.length>=50},
   {id:'g6',icon:'💜',name:'GOD TIER',      desc:'Consigue Tier God',          xp:150,check:c=>c.some(x=>x.post==='Tier God')},
-  {id:'g7',icon:'✅',name:'CLEAN RECORD',  desc:'Una cita sin red flags',     xp:80, check:c=>c.some(x=>x.flag==='NO')},
-  {id:'g8',icon:'⚡',name:'CONVERTER',     desc:'Primer SI! conseguido',      xp:120,check:c=>c.some(x=>x.nueva==='SI!')},
-  {id:'g9',icon:'🌟',name:'SERIAL CLOSER', desc:'3 SI! conseguidos',          xp:300,check:c=>c.filter(x=>x.nueva==='SI!').length>=3},
+  {id:'g7',icon:'✅',name:'CLEAN RECORD',  desc:'Jaime no ve red flags en una cita',     xp:80, check:c=>c.some(x=>x.flag==='NO')},
+  {id:'g8',icon:'⚡',name:'CONVERTER',     desc:'Jaime quiere repetir por primera vez',      xp:120,check:c=>c.some(x=>x.nueva==='SI!')},
+  {id:'g9',icon:'🌟',name:'SERIAL CLOSER', desc:'Jaime quiere repetir con 3 candidatas',          xp:300,check:c=>c.filter(x=>x.nueva==='SI!').length>=3},
   {id:'g10',icon:'🌙',name:'NIGHT OWL',    desc:'Cita de 8h o más',           xp:100,check:c=>c.some(x=>parseFloat(x.dur)>=8)},
-  {id:'g11',icon:'🛡',name:'UNTOUCHABLE',  desc:'5 citas sin red flags',      xp:250,check:c=>c.filter(x=>x.flag==='NO').length>=5},
+  {id:'g11',icon:'🛡',name:'UNTOUCHABLE',  desc:'Jaime no ve red flags en 5 citas',      xp:250,check:c=>c.filter(x=>x.flag==='NO').length>=5},
   {id:'g12',icon:'🗺',name:'EXPLORER',     desc:'Citas con 3 países distintos',xp:180,check:c=>new Set(c.map(x=>x.nac)).size>=3},
 ];
 const CAND_ACH=[
@@ -431,11 +431,11 @@ const CAND_ACH=[
   {id:'c3', icon:'🔥',name:'HAT TRICK',     desc:'Tercera cita con ella',      xp:100,check:cc=>cc.length>=3},
   {id:'c4', icon:'⏱',name:'MARATHON',      desc:'Cita de 4h o más',           xp:60, check:cc=>cc.some(x=>parseFloat(x.dur)>=4)},
   {id:'c5', icon:'🌙',name:'ULTRA MARATHON',desc:'Cita de 8h o más',           xp:120,check:cc=>cc.some(x=>parseFloat(x.dur)>=8)},
-  {id:'c6', icon:'✨',name:'CLEAN RECORD',  desc:'Cita sin red flags',         xp:50, check:cc=>cc.some(x=>x.flag==='NO')},
+  {id:'c6', icon:'✨',name:'CLEAN RECORD',  desc:'Jaime no detecta red flags',         xp:50, check:cc=>cc.some(x=>x.flag==='NO')},
   {id:'c7', icon:'📈',name:'TIER UP',       desc:'Post-score sube',            xp:60, check:cc=>cc.some(x=>tScore(x.post)>tScore(x.pre))},
   {id:'c8', icon:'👑',name:'GOD TIER',      desc:'Alcanza Tier God con ella',  xp:150,check:cc=>cc.some(x=>x.post==='Tier God')},
-  {id:'c9', icon:'💚',name:'CONFIRMED',     desc:'Consigue un SI! con ella',   xp:100,check:cc=>cc.some(x=>x.nueva==='SI!')},
-  {id:'c10',icon:'💸',name:'FREE LOADER',   desc:'Ella paga alguna vez',       xp:80, check:cc=>cc.some(x=>x.pago==='Ella'||x.pago==='Mitad')},
+  {id:'c9', icon:'💚',name:'CONFIRMED',     desc:'Jaime quiere repetir con ella',   xp:100,check:cc=>cc.some(x=>x.nueva==='SI!')},
+  {id:'c10',icon:'💸',name:'FREE LOADER',   desc:'Ella paga en alguna cita',       xp:80, check:cc=>cc.some(x=>x.pago==='Ella'||x.pago==='Mitad')},
 ];
 const SEED=[
   {id:'s1',alias:'REBECA',nac:'MEX',edad:30,dist:'5KM',interes:'Poco',ctx:'SeXo SalVajE',pago:'No Aplica',dur:2,pre:'Tier B',post:'Tier B',gol:'Si',flag:'SI',nueva:'NO!',notas:''},
@@ -514,9 +514,9 @@ function tbadge(t){
   return`<span class="badge" style="background:${cl.bg};color:${cl.tx};border-color:${cl.border}">${t.toUpperCase()}</span>`;
 }
 function nbadge(n){
-  if(n==='SI!')return`<span class="badge" style="background:rgba(0,255,65,.12);color:#00ff41;border-color:rgba(0,255,65,.4)">SI!</span>`;
-  if(n==='NO!')return`<span class="badge" style="background:rgba(255,0,85,.12);color:#ff0055;border-color:rgba(255,0,85,.4)">NO!</span>`;
-  return`<span class="badge" style="background:rgba(0,255,255,.1);color:#00ffff;border-color:rgba(0,255,255,.3)">???</span>`;
+  if(n==='SI!')return`<span class="badge" style="background:rgba(0,255,65,.12);color:#00ff41;border-color:rgba(0,255,65,.4)">JAIME SI</span>`;
+  if(n==='NO!')return`<span class="badge" style="background:rgba(255,0,85,.12);color:#ff0055;border-color:rgba(255,0,85,.4)">JAIME NO</span>`;
+  return`<span class="badge" style="background:rgba(0,255,255,.1);color:#00ffff;border-color:rgba(0,255,255,.3)">JAIME ???</span>`;
 }
 function dlt(pre,post){
   const d=tScore(post)-tScore(pre);
@@ -551,7 +551,7 @@ function renderMetrics(){
     <div class="metric"><div class="mv">${String(n).padStart(2,'0')}</div><div class="ml">CITAS</div></div>
     <div class="metric"><div class="mv" style="color:#ff00ff;text-shadow:2px 2px 0 #5a005a">${Math.round(si/Math.max(n,1)*100)}%</div><div class="ml">CONV.</div></div>
     <div class="metric"><div class="mv" style="color:#00ffff;text-shadow:2px 2px 0 #005a5a">${avg}H</div><div class="ml">AVG DUR</div></div>
-    <div class="metric"><div class="mv" style="color:#ffff00;text-shadow:2px 2px 0 #5a5a00">${String(noFlag).padStart(2,'0')}</div><div class="ml">CLEAN</div></div>
+    <div class="metric"><div class="mv" style="color:#ffff00;text-shadow:2px 2px 0 #5a5a00">${String(noFlag).padStart(2,'0')}</div><div class="ml">SIN FLAGS</div></div>
   `;
 }
 function renderCharts(){
@@ -577,7 +577,7 @@ function renderTop(){
       <div class="ci">
         <div class="crow"><span class="cn">${c.alias}</span>${nbadge(c.nueva)}</div>
         <div class="cm">${c.nac}${c.edad?' / '+c.edad:''} / ${c.ctx} / ${c.dur}H</div>
-        <div class="cb">${tbadge(c.post)} ${dlt(c.pre,c.post)} <span class="badge" style="background:${c.flag==='NO'?'rgba(0,255,65,.12)':'rgba(255,0,85,.12)'};color:${c.flag==='NO'?'#00ff41':'#ff0055'};border-color:${c.flag==='NO'?'rgba(0,255,65,.4)':'rgba(255,0,85,.4)'}">${c.flag==='NO'?'CLEAN':'FLAGS'}</span></div>
+        <div class="cb">${tbadge(c.post)} ${dlt(c.pre,c.post)} <span class="badge" style="background:${c.flag==='NO'?'rgba(0,255,65,.12)':'rgba(255,0,85,.12)'};color:${c.flag==='NO'?'#00ff41':'#ff0055'};border-color:${c.flag==='NO'?'rgba(0,255,65,.4)':'rgba(255,0,85,.4)'}">${c.flag==='NO'?'0 FLAGS':'FLAGS'}</span></div>
       </div>
     </div>`).join(''):'<div class="empty">> NO DATA</div>';
 }
@@ -692,8 +692,8 @@ function openProfile(alias){
       <div class="hist-num">#${String(i+1).padStart(2,'0')}</div>
       <div class="hist-info">
         <div class="hist-ctx">${c.ctx} · ${c.dur}H · ${c.pago==='Jaime'?'Jaime pagó':c.pago==='Ella'?'Ella pagó':'Mitad'}</div>
-        <div class="hist-meta">${c.nac} / interés: ${c.interes}</div>
-        <div class="hist-badges">${tbadge(c.pre)}<span class="arr" style="font-size:12px">→</span>${tbadge(c.post)} ${dlt(c.pre,c.post)} <span class="badge" style="background:${c.flag==='NO'?'rgba(0,255,65,.12)':'rgba(255,0,85,.12)'};color:${c.flag==='NO'?'#00ff41':'#ff0055'};border-color:${c.flag==='NO'?'rgba(0,255,65,.4)':'rgba(255,0,85,.4)'}">${c.flag==='NO'?'CLEAN':'FLAGS'}</span> ${nbadge(c.nueva)}</div>
+        <div class="hist-meta">${c.nac} / Jaime: ${c.interes} interés</div>
+        <div class="hist-badges">${tbadge(c.pre)}<span class="arr" style="font-size:12px">→</span>${tbadge(c.post)} ${dlt(c.pre,c.post)} <span class="badge" style="background:${c.flag==='NO'?'rgba(0,255,65,.12)':'rgba(255,0,85,.12)'};color:${c.flag==='NO'?'#00ff41':'#ff0055'};border-color:${c.flag==='NO'?'rgba(0,255,65,.4)':'rgba(255,0,85,.4)'}">${c.flag==='NO'?'0 FLAGS':'FLAGS'}</span> ${nbadge(c.nueva)}</div>
         ${c.notas?`<div style="font-family:var(--font-vt);font-size:13px;color:var(--muted);margin-top:3px">"${c.notas}"</div>`:''}
       </div>
     </div>`).join('');
@@ -719,15 +719,15 @@ function openProfile(alias){
         <div>
           <div class="prof-name" style="color:${col}">${alias}</div>
           <div class="prof-meta">${cc[0].nac}${cc[0].edad?' · '+cc[0].edad+' años':''} · ${cc[0].dist||'—'}</div>
-          <div class="prof-meta">Interés en Jaime: ${cc[0].interes}</div>
+          <div class="prof-meta">Interés de Jaime en ella: <span style="color:${cc[0].interes==='Mucho'?'#00ff41':cc[0].interes==='Poco'?'#ff0055':'#ffff00'}">${cc[0].interes}</span></div>
         </div>
       </div>
       <div class="prof-stats-grid">
         <div class="prof-stat"><div class="prof-stat-val">${String(cc.length).padStart(2,'0')}</div><div class="prof-stat-lbl">CITAS</div></div>
         <div class="prof-stat"><div class="prof-stat-val" style="color:${TC[bestTier].tx}">${bestTier.replace('Tier ','')}</div><div class="prof-stat-lbl">BEST</div></div>
         <div class="prof-stat"><div class="prof-stat-val">${avgDur}H</div><div class="prof-stat-lbl">AVG</div></div>
-        <div class="prof-stat"><div class="prof-stat-val" style="color:${siCount?'#00ff41':'#ff0055'}">${siCount}</div><div class="prof-stat-lbl">SI!</div></div>
-        <div class="prof-stat"><div class="prof-stat-val" style="color:${noFlagCount?'#00ff41':'#ff0055'}">${noFlagCount}</div><div class="prof-stat-lbl">CLEAN</div></div>
+        <div class="prof-stat"><div class="prof-stat-val" style="color:${siCount?'#00ff41':'#ff0055'}">${siCount}</div><div class="prof-stat-lbl">JAIME SI!</div></div>
+        <div class="prof-stat"><div class="prof-stat-val" style="color:${noFlagCount?'#00ff41':'#ff0055'}">${noFlagCount}</div><div class="prof-stat-lbl">SIN FLAGS</div></div>
         <div class="prof-stat"><div class="prof-stat-val" style="color:var(--accent2)">${doneAch.length}/${CAND_ACH.length}</div><div class="prof-stat-lbl">LOGROS</div></div>
       </div>
     </div>
@@ -765,7 +765,7 @@ function generateVerdict(alias,cc,doneAch,bestTier,avgH,siCount,noFlagCount){
 
   if(lastNueva==='NO!'&&flags>=1&&siCount===0){
     body=pick([
-      `${alias} te ha mandado al respawn. ${flags} red flag${flags!==1?'s':''} en ${n} cita${n!==1?'s':''} y ni un solo SI!. Hasta el jefe final de Dark Souls te da más opciones de victoria.`,
+      `Jaime no quiere repetir con ${alias} y encima detectó ${flags} red flag${flags!==1?'s':''}. Bro, cuando tú mismo dices NO! es porque el personaje no tiene stats suficientes para el party. ${flags} red flag${flags!==1?'s':''} detectadas en ${n} cita${n!==1?'s':''} y ni un solo SI!. Hasta el jefe final de Dark Souls te da más opciones de victoria.`,
       `Mira los datos: ${flags} flags, 0 confirmaciones y el último estado dice NO!. Bro, esto no es un nivel difícil, es un muro de piedra. No hay glitch que te saque de aquí.`,
       `${n} intento${n!==1?'s':''}, ${flags} flag${flags!==1?'s':''} y cero victorias. En cualquier RPG esto se llama quest fallida. Borra el save file y sigue adelante.`,
       `Las stats no mienten: ${alias} tiene más red flags que un tutorial de cómo perder el tiempo. El marcador dice 0 victorias. Insert coin... o no.`,
@@ -780,7 +780,7 @@ function generateVerdict(alias,cc,doneAch,bestTier,avgH,siCount,noFlagCount){
     verd='RESET Y NUEVA ESTRATEGIA.';
   } else if(siCount>=1&&noFlagCount>=1){
     body=pick([
-      `¡${alias} ha dicho SI! y encima sin red flags! Esto es como encontrar un cofre legendario en el primer intento. Jaime, por favor, no la cagues en la siguiente.`,
+      `¡${alias} ha dicho SI! y encima sin red flags! Esto es como encontrar un cofre legendario en el primer intento. si Jaime quiere repetir y además está limpio de flags, algo funciona de verdad.`,
       `Tier ${bestTier}, SI! confirmado y récord limpio. ${alias} es el power-up que llevas rondas buscando. Dale continuidad o te vas a arrepentir toda la campaña.`,
       `Confirmación conseguida y sin banderas rojas. En términos de RPG: has pasado el tutorial, ahora empieza la aventura de verdad. No bajes la guardia.`,
       `Los números cuadran: SI!, sin flags y ${avgH}h de media. ${alias} no es un NPC aleatorio, es un personaje principal. Trátala como tal.`,
@@ -796,16 +796,16 @@ function generateVerdict(alias,cc,doneAch,bestTier,avgH,siCount,noFlagCount){
   } else if(flags>=2&&siCount===0&&lastNueva!=='SI!'){
     body=pick([
       `${flags} red flags en ${n} citas y sin confirmar nada. El detector de peligros está al rojo vivo. El juego te está enviando señales, Jaime. Escúchalas.`,
-      `Imagina un mapa lleno de señales de advertencia. Eso es ${alias}. ${flags} flags y 0 SI!s hablan solos, aunque duela admitirlo.`,
-      `Con ${flags} flags acumuladas el HUD ya está parpadeando. En cualquier juego eso significa que te queda poca vida. Revisa si vale la pena seguir.`,
+      `Imagina un mapa lleno de señales de advertencia. Eso es ${alias}. ${flags} flags detectadas y 0 SI!s hablan solos, aunque duela admitirlo.`,
+      `Con ${flags} flags detectadas el HUD ya está parpadeando. En cualquier juego eso significa que te queda poca vida. Revisa si vale la pena seguir.`,
       `Los flags no se borran solos. ${alias} lleva ${flags} acumuladas sin un solo SI!. Esto no es un tutorial, es una trampa con buena pinta.`,
     ]);
     verd='MUCHO RIESGO, POCO PREMIO.';
   } else if(interes==='Poco'&&siCount===0){
     body=pick([
-      `${alias} tiene poco interés en Jaime según el registro. Bro, esto es como intentar completar un nivel en modo difícil sin querer desbloquearlo. La math no da.`,
-      `Interés de ella: poco. SI! conseguidos: cero. Hay ciertos bosses que no dan recompensa aunque los derrotes. ${alias} podría ser uno de ellos.`,
-      `El juego te dice claramente que el interés es bajo. Podrías seguir insistiendo, claro. Pero los recursos son limitados y hay otros niveles por explorar.`,
+      `Jaime tiene poco interés en ${alias}. Bro, si tú mismo no lo ves claro, ninguna cantidad de citas va a cambiar eso. El juego empieza desde dentro.`,
+      `Interés de Jaime: poco. SI! conseguidos: cero. Hay ciertos bosses que no dan recompensa aunque los derrotes. ${alias} podría ser uno de ellos.`,
+      `El juego te dice claramente que el interés de Jaime es bajo. Podrías seguir insistiendo, claro. Pero los recursos son limitados y hay otros niveles por explorar.`,
     ]);
     verd='EL INTERES NO ESTA. PASA.';
   } else if(bestTier==='Tier God'&&lastNueva!=='NO!'){
@@ -877,7 +877,7 @@ function renderCitas(){
       <div class="ci">
         <div class="crow"><span class="cn">${c.alias}</span>${nbadge(c.nueva)}</div>
         <div class="cm">${c.nac}${c.edad?' / '+c.edad:''} / ${c.ctx} / ${c.dur}H</div>
-        <div class="cb">${tbadge(c.pre)}<span class="arr">→</span>${tbadge(c.post)} ${dlt(c.pre,c.post)} <span class="badge" style="background:${c.flag==='NO'?'rgba(0,255,65,.12)':'rgba(255,0,85,.12)'};color:${c.flag==='NO'?'#00ff41':'#ff0055'};border-color:${c.flag==='NO'?'rgba(0,255,65,.4)':'rgba(255,0,85,.4)'}">${c.flag==='NO'?'CLEAN':'FLAGS'}</span></div>
+        <div class="cb">${tbadge(c.pre)}<span class="arr">→</span>${tbadge(c.post)} ${dlt(c.pre,c.post)} <span class="badge" style="background:${c.flag==='NO'?'rgba(0,255,65,.12)':'rgba(255,0,85,.12)'};color:${c.flag==='NO'?'#00ff41':'#ff0055'};border-color:${c.flag==='NO'?'rgba(0,255,65,.4)':'rgba(255,0,85,.4)'}">${c.flag==='NO'?'0 FLAGS':'FLAGS'}</span></div>
       </div>
       <button class="del-btn" onclick="delCita('${c.id}')">✕</button>
     </div>`).join('');
